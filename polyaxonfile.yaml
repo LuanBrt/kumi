@@ -1,0 +1,42 @@
+# Pretrain one stage of Kumi Tabular (Small) on one node with 8 GPUs.
+#
+#   polyaxon run -p tabular -f polyaxonfile.yaml -u -P stage=1
+#
+# Stages 2 and 3 start from the previous stage's checkpoint in `ckpt_root`.
+# Resubmitting a stage resumes it from its latest recovery checkpoint.
+kind: operation
+queue: axia/default
+name: kumi-pretrain
+component:
+  kind: component
+  inputs:
+    - {name: stage, type: int, value: 1, isOptional: true, description: "Pretraining stage: 1, 2 or 3"}
+    - {name: max_steps, type: int, value: 0, isOptional: true, description: "Override the number of steps (smoke test); 0 keeps Kumo's"}
+    - {name: compile, type: int, value: 1, isOptional: true, description: "1 compiles stage 1 as Kumo does, 0 runs eagerly"}
+    - {name: gpus, type: int, value: 8, isOptional: true}
+    - {name: cpus, type: int, value: 32, isOptional: true, description: "8 ranks x (1 trainer + 3 sampling workers)"}
+    - {name: memory, type: str, value: 512Gi, isOptional: true}
+    - {name: workers, type: int, value: 3, isOptional: true, description: "Prior-sampling workers per GPU"}
+    - {name: ckpt_root, type: str, value: /scratch/luis_garcia/kumi-v2, isOptional: true, description: "Persistent checkpoint directory"}
+    - {name: extra_args, type: str, value: "", isOptional: true, description: "Extra training flags that override the stage's, e.g. --group-size 4"}
+  run:
+    kind: job
+    connections: [local-scratch, axia-artifacts]
+    container:
+      image: python:3.13
+      imagePullPolicy: Always
+      workingDir: "{{ globals.artifacts_path }}/{{ globals.uuid }}/uploads"
+      command: ["bash", "run.sh"]
+      env:
+        - {name: STAGE, value: "{{ stage }}"}
+        - {name: MAX_STEPS, value: "{{ max_steps }}"}
+        - {name: COMPILE, value: "{{ compile }}"}
+        - {name: NPROC, value: "{{ gpus }}"}
+        - {name: WORKERS, value: "{{ workers }}"}
+        - {name: CKPT_ROOT, value: "{{ ckpt_root }}"}
+        - {name: OUT_DIR, value: "{{ globals.run_outputs_path }}"}
+        - {name: RUN_ID, value: "{{ globals.uuid }}"}
+        - {name: EXTRA_ARGS, value: "{{ extra_args }}"}
+      resources:
+        requests: {nvidia.com/gpu: "{{ gpus }}", cpu: "{{ cpus }}", memory: "{{ memory }}"}
+        limits:   {nvidia.com/gpu: "{{ gpus }}", cpu: "{{ cpus }}", memory: "{{ memory }}"}
