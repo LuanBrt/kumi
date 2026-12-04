@@ -13,9 +13,9 @@ This repository pretrains [NVIDIA Kumo Tabular](https://arxiv.org/abs/2611.23001
 ## Install
 
 ```bash
-uv sync --extra eval
+uv sync
 ```
 
 ## License
 
-`train/`, `kumi/icl.py` and `kumi/model.py` derive from NVIDIA's `structured-data-models`, under the [Apache License 2.0](https://github.com/NVIDIA/structured-data-models/blob/9eb03956c861bf1468a3fe209fa6e49259ab7cbc/LICENSE). See [`NOTICE`](NOTICE).
+`train/`, `kumi/icl.py` and `kumi/model.py` derive from NVIDIA's `structured-data-models`, under the [Apache License 2.0](https://github.com/NVIDIA/structured-data-models/blob/9eb03956c861bf1468a3fe209fa6e49259ab7cbc/LICENSE).
