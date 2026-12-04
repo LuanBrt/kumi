@@ -20,7 +20,7 @@ read -ra EXTRA <<< "${EXTRA_ARGS:-}"
 MAX_STEPS=${MAX_STEPS:-0}
 COMPILE=${COMPILE:-1}
 NPROC=${NPROC:-8}
-WORKERS=${WORKERS:-8}
+WORKERS=${WORKERS:-15}
 RUN_ID=${RUN_ID:-$(date +%Y%m%d-%H%M%S)}
 
 mkdir -p "$OUT_DIR" "$CKPT_ROOT"
