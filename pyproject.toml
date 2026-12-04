@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kumi"
+version = "0.1.0"
+description = "NVIDIA Kumo Tabular with the TabPFN-3 classification head"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # train/ copies the training code of this exact commit, so it is pinned.
+    "structured-data-models[prior] @ git+https://github.com/NVIDIA/structured-data-models.git@9eb03956c861bf1468a3fe209fa6e49259ab7cbc",
+    # The Muon optimizer used in training requires PyTorch >= 2.9.
+    "torch>=2.9",
+]
+
+[project.optional-dependencies]
+eval = ["pandas"]
+
+[tool.setuptools.packages.find]
+include = ["kumi*", "train*"]
