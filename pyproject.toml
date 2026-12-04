@@ -13,6 +13,7 @@ dependencies = [
     "structured-data-models[prior] @ git+https://github.com/NVIDIA/structured-data-models.git@9eb03956c861bf1468a3fe209fa6e49259ab7cbc",
     # The Muon optimizer used in training requires PyTorch >= 2.9.
     "torch>=2.9",
+    "wandb",
 ]
 
 [project.optional-dependencies]
