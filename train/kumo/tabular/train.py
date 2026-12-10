@@ -13,6 +13,7 @@ from collections.abc import Callable
 from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 import wandb
@@ -386,7 +387,9 @@ def main() -> None:
         # Training loop:
         consecutive_skips = 0
         while step < args.max_steps:
+            step_start = perf_counter()
             groups = next(batches)
+            batch_wait_seconds = perf_counter() - step_start
             num_rows = groups[0].x.size(1)
             checkpoint_activations = num_rows > args.mem_preserve_threshold
 
@@ -518,18 +521,22 @@ def main() -> None:
                 dist.all_reduce(loss)
                 loss /= world_size
             if rank == 0:
+                loss_value = float(loss)
+                step_seconds = perf_counter() - step_start
                 print(  # noqa: T201
-                    f"step={step}/{args.max_steps} loss={float(loss):.6f} "
+                    f"step={step}/{args.max_steps} loss={loss_value:.6f} "
                     f"skipped={skipped}"
                 )
                 if wandb_run is not None:
                     wandb_run.log(
                         {
-                            "train/loss": float(loss),
+                            "train/loss": loss_value,
                             "train/learning_rate": schedulers[0].get_last_lr()[0],
                             "train/gradient_norm": float(norm),
                             "train/skipped_steps": skipped,
                             "train/rows": num_rows,
+                            "train/batch_wait_seconds": batch_wait_seconds,
+                            "train/step_seconds": step_seconds,
                         },
                         step=step,
                     )
