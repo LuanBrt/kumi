@@ -54,44 +54,49 @@ def evaluate(y_true, prob, num_classes):
     loss = log_loss(y_true, prob, labels=range(num_classes))
     return acc, loss
 
-suite = openml.study.get_suite(SUITE)
-tasks = openml.tasks.list_tasks(task_id=suite.tasks, output_format='dataframe')
-tasks = tasks[tasks['ttid'] == TaskType.SUPERVISED_CLASSIFICATION]
+def main():
 
-tids = tasks['tid'].astype(int)
-names = tasks['name'].astype(str)
+    suite = openml.study.get_suite(SUITE)
+    tasks = openml.tasks.list_tasks(task_id=suite.tasks, output_format='dataframe')
+    tasks = tasks[tasks['ttid'] == TaskType.SUPERVISED_CLASSIFICATION]
 
-kumi = KumiTabular(KUMI, size='small', device='cpu')
-kumo = sdm.models.KumoTabular('classification', size='small', device='cpu')
+    tids = tasks['tid'].astype(int)
+    names = tasks['name'].astype(str)
 
-rows = []
-for tid, name in zip(tids, names):
+    kumi = KumiTabular(KUMI, size='small', device='cpu')
+    kumo = sdm.models.KumoTabular('classification', size='small', device='cpu')
 
-    try:
+    rows = []
+    for tid, name in zip(tids, names):
 
-        df = load_openml_dataset(tid)
-        y = df['target'].to_numpy()
-        num_classes = len(np.unique(y))
-    
-        table = sdm.TableTensor.from_pandas(
-            df=df,
-            stypes=sdm.infer_stypes(df, overrides={'target': 'categorical'}),
-            device='cpu',
-        )
+        try:
+
+            df = load_openml_dataset(tid)
+            y = df['target'].to_numpy()
+            num_classes = len(np.unique(y))
         
-        train, test = split(y)
+            table = sdm.TableTensor.from_pandas(
+                df=df,
+                stypes=sdm.infer_stypes(df, overrides={'target': 'categorical'}),
+                device='cpu',
+            )
+            
+            train, test = split(y)
 
-        kumi_prob = tabular_predict(kumi, table, train, test, num_classes)
-        kumo_prob = tabular_predict(kumo, table, train, test, num_classes)
+            kumi_prob = tabular_predict(kumi, table, train, test, num_classes)
+            kumo_prob = tabular_predict(kumo, table, train, test, num_classes)
 
-        rows.append(
-            {'dataset': name, 
-             'kumi': evaluate(y[test], kumi_prob, num_classes),
-             'kumo': evaluate(y[test], kumo_prob, num_classes)
-            }
-        )
-    except:
-        pass
+            rows.append(
+                {'dataset': name, 
+                'kumi': evaluate(y[test], kumi_prob, num_classes),
+                'kumo': evaluate(y[test], kumo_prob, num_classes)
+                }
+            )
+        except:
+            pass
 
-results = pd.DataFrame(rows)
-results.to_csv('results.csv', index=False)
+    results = pd.DataFrame(rows)
+    results.to_csv('results.csv', index=False)
+
+if __name__ == "__main__":
+    main()
