@@ -15,8 +15,5 @@ dependencies = [
     "torch>=2.9",
 ]
 
-[project.optional-dependencies]
-eval = ["pandas"]
-
 [tool.setuptools.packages.find]
 include = ["kumi*", "train*"]
