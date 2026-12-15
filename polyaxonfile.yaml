@@ -5,7 +5,6 @@ component:
   kind: component
   inputs:
     - {name: stage, type: int, value: 1, isOptional: true, description: "Pretraining stage: 1, 2 or 3"}
-    - {name: max_steps, type: int, value: 0, isOptional: true, description: "Override the number of steps (smoke test); 0 keeps Kumo's"}
     - {name: compile, type: int, value: 1, isOptional: true, description: "1 compiles stage 1 as Kumo does, 0 runs eagerly"}
     - {name: gpus, type: int, value: 8, isOptional: true}
     - {name: cpus, type: int, value: 128, isOptional: true, description: "8 ranks x (1 trainer + 15 sampling workers)"}
@@ -23,7 +22,6 @@ component:
       command: ["bash", "run.sh"]
       env:
         - {name: STAGE, value: "{{ stage }}"}
-        - {name: MAX_STEPS, value: "{{ max_steps }}"}
         - {name: COMPILE, value: "{{ compile }}"}
         - {name: NPROC, value: "{{ gpus }}"}
         - {name: WORKERS, value: "{{ workers }}"}
