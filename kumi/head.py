@@ -55,7 +55,7 @@ class RetrievalHead(torch.nn.Module):
         channels: int,
         num_classes: int,
         num_heads: int = 6,
-        head_channels: int = 64,
+        head_channels: int = 128,
         device: torch.device | str | None = None,
         dtype: torch.dtype | None = None,
     ) -> None:
