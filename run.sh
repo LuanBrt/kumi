@@ -64,15 +64,15 @@ case "$STAGE" in
     ;;
   2)
     STEPS=40000
-    ARGS=(--lr 4e-5 --min-rows 400 --max-rows 10240 --min-train-size 0.79 --max-train-size 0.81
+    ARGS=(--lr 4e-5 --min-rows 400 --max-rows 20000 --min-train-size 0.79 --max-train-size 0.81
           --global-batch-size 128 --group-size 4 --mem-preserve-threshold 2048 --warmup-proportion 0.01
-          --lr-end-factor 0.001 --grad-clip 10)
+          --lr-end-factor 0.001 --grad-clip 10 --max-classes 20)
     ;;
   3)
     STEPS=12000
-    ARGS=(--lr 1e-5 --min-rows 400 --max-rows 60000 --min-train-size 0.79 --max-train-size 0.81
+    ARGS=(--lr 1e-5 --min-rows 200 --max-rows 100000 --min-train-size 0.79 --max-train-size 0.81
           --global-batch-size 128 --group-size 2 --mem-preserve-threshold 512 --warmup-proportion 0.01
-          --lr-end-factor 0.01 --grad-clip 1 --replay-small --max-columns-ladder '[[null,100]]')
+          --lr-end-factor 0.01 --grad-clip 1 --replay-small --max-classes 100)
     ;;
   *) echo "STAGE must be 1, 2 or 3 (got $STAGE)"; exit 2 ;;
 esac
