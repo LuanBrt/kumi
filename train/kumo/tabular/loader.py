@@ -222,7 +222,7 @@ class PriorDataset(IterableDataset[list[SamplingGroup]]):
             categorical = categorical_mask(x)
             if y.categorical.size(-1):
                 target = y.categorical.code.squeeze(-1).long()
-                # Both splits must contain the same classes.
+                # Query classes is a subset of the context classes
                 candidate = target
                 for permutation in range(11):
                     if permutation:
@@ -230,7 +230,7 @@ class PriorDataset(IterableDataset[list[SamplingGroup]]):
                         candidate = target[order]
                     context = candidate[:train_size].unique()
                     query = candidate[train_size:].unique()
-                    if len(context) >= 2 and torch.equal(context, query):
+                    if len(context) >= 2 and torch.isin(query, context).all():
                         if permutation:
                             features, target = features[order], candidate
                         break
