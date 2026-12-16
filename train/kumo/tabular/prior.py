@@ -78,6 +78,7 @@ def make_prior(
     latent_driver_missingness_prob: float = 0.03,
     softmax_argmax_prob: float = 0.15,
     max_classes: int = 10,
+    log_uniform_classes: bool = False,
 ) -> SCMPrior:
     """Build the prior used to train Kumo Tabular models.
 
@@ -97,15 +98,17 @@ def make_prior(
         softmax_argmax_prob: Probability of a softmax-converter call using
             bounded-bias argmax.
         max_classes: Maximum number of classes.
+        log_uniform_classes: Sample the number of classes log-uniformly
+            instead of uniformly.
     """
     schema_sampler = SchemaSampler(
         task_type=task_type,
         num_columns=UniformInt(2, 100),
         cat_ratio=Uniform(-0.5, 1.2),
         max_cardinality=LogUniformInt(2, 200),
-        num_classes=UniformInt(2, max_classes)
-        if task_type == Task.classification
-        else None,
+        num_classes=LogUniformInt(2, max_classes)
+        if log_uniform_classes
+        else UniformInt(2, max_classes),
         independent_cat_ratio=Uniform(-0.1, 1.1),
         max_correlated_cardinality=9,
     )

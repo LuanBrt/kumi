@@ -174,6 +174,11 @@ def main() -> None:
         default=10,
         help="Maximum number of classes",
     )
+    parser.add_argument(
+        "--log-uniform-classes",
+        action="store_true",
+        help="Sample the number of classes log-uniformly",
+    )
     args = parser.parse_args()
 
     if not 2 <= args.max_classes <= MAX_CLASSES:
@@ -338,6 +343,7 @@ def main() -> None:
             latent_driver_missingness_prob=args.latent_driver_missingness_prob,
             softmax_argmax_prob=args.softmax_argmax_prob,
             max_classes=args.max_classes,
+            log_uniform_classes=args.log_uniform_classes,
         )
         batches = iter(
             DataLoader(
