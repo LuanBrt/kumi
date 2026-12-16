@@ -19,13 +19,13 @@ uv sync
 
 ## Train
 
-[`run.sh`](run.sh) runs one of the three pretraining stages on one node with several GPUs. Each stage starts from the previous stage's checkpoint and resumes from its own if a run is interrupted. The stages keep Kumo Small's hyperparameters except for rows and classes; Kumo's values are in parentheses.
+[`run.sh`](run.sh) runs one of the three pretraining stages on one node with several GPUs. Each stage starts from the previous stage's checkpoint and resumes from its own if a run is interrupted. The stages keep Kumo Small's hyperparameters except for rows and classes; Kumo's values are in parentheses. Every stage samples 2–100 features uniformly.
 
-| Stage | Steps   | Rows                         | Max classes |
-|-------|---------|------------------------------|-------------|
-| 1     | 500,000 | 1,024                        | 10          |
-| 2     | 40,000  | 400–20,000 (400–10,240)      | 20 (10)     |
-| 3     | 12,000  | 200–100,000 (400–60,000)     | 100 (10)    |
+| Stage | Steps   | Rows                     | Classes                            |
+|-------|---------|--------------------------|------------------------------------|
+| 1     | 500,000 | 1,024                    | 2–10, uniform                      |
+| 2     | 40,000  | 400–20,000 (400–10,240)  | 2–50, log-uniform (2–10, uniform)  |
+| 3     | 12,000  | 200–100,000 (400–60,000) | 2–100, log-uniform (2–10, uniform) |
 
 
 ## Use
