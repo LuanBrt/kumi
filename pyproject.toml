@@ -16,8 +16,5 @@ dependencies = [
     "wandb",
 ]
 
-[project.optional-dependencies]
-eval = ["pandas"]
-
 [tool.setuptools.packages.find]
 include = ["kumi*", "train*"]

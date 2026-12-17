@@ -32,7 +32,7 @@ from kumi.icl import RetrievalICLBlock
 
 #: Number of classes of the label embeddings (C_max). ECOC is not used, so
 #: tasks with more classes are rejected.
-MAX_CLASSES = 64
+MAX_CLASSES = 100
 
 #: Parameter prefixes of the label embeddings that training replaces with
 #: `OneHotLinear`; see `fold_label_projections`.
@@ -119,7 +119,7 @@ class KumiTabular(KumoTabular):
     are those of :class:`~sdm.models.KumoTabular`. The MLP output head is
     replaced by an attention-retrieval head: each query row attends to the
     context rows and averages their one-hot labels. ECOC is removed, so at
-    most ``MAX_CLASSES`` (64) classes are supported.
+    most ``MAX_CLASSES`` (100) classes are supported.
 
     Args:
         checkpoint: Weights saved by ``train/kumo/tabular/train.py``, either the training

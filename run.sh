@@ -3,8 +3,6 @@
 #
 # Environment (set by polyaxonfile.yaml):
 #   STAGE       1, 2 or 3.
-#   MAX_STEPS   Override the stage's number of steps (0 keeps Kumo's value);
-#               a run with an override is a smoke test in its own directory.
 #   COMPILE     1 to compile stage 1 as Kumo does, 0 to run eagerly.
 #   NPROC       GPUs (processes) on the node.
 #   WORKERS     Prior-sampling workers per GPU process.
@@ -17,7 +15,6 @@ set -euo pipefail
 : "${STAGE:?STAGE must be 1, 2 or 3}" "${CKPT_ROOT:?}" "${OUT_DIR:?}"
 [[ "${EXTRA_ARGS:-}" == None ]] && EXTRA_ARGS=""
 read -ra EXTRA <<< "${EXTRA_ARGS:-}"
-MAX_STEPS=${MAX_STEPS:-0}
 COMPILE=${COMPILE:-1}
 NPROC=${NPROC:-8}
 WORKERS=${WORKERS:-15}
@@ -57,36 +54,32 @@ COMMON=(--task classification --size small --seed 42 --precision bf16 --workers 
 case "$STAGE" in
   1)
     STEPS=500000
-    # Constant learning rate, unlike Kumo's 3e-4 with warmup and cosine decay.
-    ARGS=(--lr 1e-4 --min-rows 1024 --max-rows 1024 --min-train-size 0.3 --max-train-size 0.9
-          --global-batch-size 64 --group-size 8 --mem-preserve-threshold 0 --warmup-proportion 0
-          --lr-end-factor 1 --grad-clip 10 --relabel-prob 0 --coarsen-prob 0 --high-cardinality-prob 0
+    # Kumo's schedule: 2% warmup, then cosine decay from 3e-4 to 0.
+    ARGS=(--lr 3e-4 --min-rows 1024 --max-rows 1024 --min-train-size 0.3 --max-train-size 0.9
+          --global-batch-size 64 --group-size 8 --mem-preserve-threshold 0 --warmup-proportion 0.02
+          --lr-end-factor 0 --grad-clip 10 --relabel-prob 0 --coarsen-prob 0 --high-cardinality-prob 0
           --near-empty-missingness-prob 0 --latent-driver-missingness-prob 0 --softmax-argmax-prob 0
           --keep-trivial-prob 0)
     if [[ "$COMPILE" == 1 ]]; then ARGS+=(--compile); fi
     ;;
   2)
     STEPS=40000
-    ARGS=(--lr 4e-5 --min-rows 400 --max-rows 10240 --min-train-size 0.79 --max-train-size 0.81
+    ARGS=(--lr 4e-5 --min-rows 400 --max-rows 20000 --min-train-size 0.79 --max-train-size 0.81
           --global-batch-size 128 --group-size 4 --mem-preserve-threshold 2048 --warmup-proportion 0.01
-          --lr-end-factor 0.001 --grad-clip 10)
+          --lr-end-factor 0.001 --grad-clip 10 --max-classes 50 --log-uniform-classes
+          --max-columns-ladder '[[null,null]]')
     ;;
   3)
     STEPS=12000
-    ARGS=(--lr 1e-5 --min-rows 400 --max-rows 60000 --min-train-size 0.79 --max-train-size 0.81
+    ARGS=(--lr 1e-5 --min-rows 200 --max-rows 100000 --min-train-size 0.79 --max-train-size 0.81
           --global-batch-size 128 --group-size 2 --mem-preserve-threshold 512 --warmup-proportion 0.01
-          --lr-end-factor 0.01 --grad-clip 1 --replay-small --max-columns-ladder '[[null,100]]')
+          --lr-end-factor 0.01 --grad-clip 1 --replay-small --max-classes 100 --log-uniform-classes
+          --max-columns-ladder '[[null,null]]')
     ;;
   *) echo "STAGE must be 1, 2 or 3 (got $STAGE)"; exit 2 ;;
 esac
 
-if (( MAX_STEPS > 0 )); then
-  # Smoke test: its own directory, never a stage's real checkpoints.
-  STEPS=$MAX_STEPS
-  NAME=smoke-stage$STAGE-$RUN_ID
-else
-  NAME=stage$STAGE
-fi
+NAME=stage$STAGE
 CKPT_DIR=$CKPT_ROOT/$NAME
 OUTPUT=$CKPT_ROOT/kumi-small-$NAME.pt
 

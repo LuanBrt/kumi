@@ -172,7 +172,21 @@ def main() -> None:
     parser.add_argument(
         "--precision", choices=("fp32", "fp16", "bf16"), default="fp32"
     )
+    parser.add_argument(
+        "--max-classes",
+        type=int,
+        default=10,
+        help="Maximum number of classes",
+    )
+    parser.add_argument(
+        "--log-uniform-classes",
+        action="store_true",
+        help="Sample the number of classes log-uniformly",
+    )
     args = parser.parse_args()
+
+    if not 2 <= args.max_classes <= MAX_CLASSES:
+        parser.error(f"--max-classes must be between 2 and {MAX_CLASSES}")
 
     # Setup:
     world_size = int(os.environ.get("WORLD_SIZE", 1))
@@ -343,6 +357,8 @@ def main() -> None:
             near_empty_missingness_prob=args.near_empty_missingness_prob,
             latent_driver_missingness_prob=args.latent_driver_missingness_prob,
             softmax_argmax_prob=args.softmax_argmax_prob,
+            max_classes=args.max_classes,
+            log_uniform_classes=args.log_uniform_classes,
         )
         batches = iter(
             DataLoader(
